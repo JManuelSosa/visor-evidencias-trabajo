@@ -26,6 +26,12 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    optimizeDeps: {
+        exclude: ['@jsquash/webp', '@jsquash/resize'],
+    },
+    worker: {
+        format: 'es'
+    },
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './resources/js')
