@@ -64,11 +64,13 @@ export function useFileUploadToast(onFileSuccess:(fileItem:FileItem) => void) {
                 }
 
                 // Notificar al componente padre inmediatamente
+                const current = useUploadTracker.getUpload(uploadId) ?? upload;
+
                 onFileSuccess({
                     id: uploadId,
                     fileId: fileId,
-                    name: upload.file.name,
-                    size: upload.file.size,
+                    name: current.file.name,
+                    size: current.file.size,
                     title: ''
                 });
 
