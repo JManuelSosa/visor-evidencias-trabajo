@@ -197,7 +197,7 @@ async function executeUpload(uploadId:string, file:File, context:ContextType):Pr
             useUploadTracker.updateUpload(uploadId, { file: fileToUpload });
         }
 
-        const fileId = await fileUploader.upload(file, context, signal, (loaded, total) => {
+        const fileId = await fileUploader.upload(fileToUpload, context, signal, (loaded, total) => {
 
             // Actualizar progreso en tracker
             const percentage = total > 0 ? Math.round((loaded * 100) / total) : 0;

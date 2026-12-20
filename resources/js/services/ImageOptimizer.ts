@@ -2,7 +2,8 @@ const OPTIMIZABLE_TYPES = ['image/jpeg', 'image/png'];
 const MAX_CURRENT = 2;
 
 let active = 0;
-const waiting: Array<() => void> = [];
+const waiting:Array<() => void> = [];
+const MIN_OPTIMIZE_BYTES:number = 300 * 1024;
 
 function acquire(signal:AbortSignal): Promise<void> {
 
@@ -64,13 +65,29 @@ function runWorker(worker:Worker, file:File, maxSide:number, quality:number, sig
 }
 
 export function canOptimize(file:File):boolean {
-    return OPTIMIZABLE_TYPES.includes(file.type) && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined';
+    return OPTIMIZABLE_TYPES.includes(file.type)
+    && file.size >= MIN_OPTIMIZE_BYTES
+    && typeof Worker !== 'undefined'
+    && typeof OffscreenCanvas !== 'undefined';
 }
 
 type ImageOptions = {
     maxSide?:number;
     quality?:number;
 };
+
+async function createWorker(): Promise<Worker> {
+    if (import.meta.env.DEV) {
+        // En desarrollo Vite sirve desde otro origen (:5173) y el navegador bloquea Workers cross-origin.
+        // El import dinámico se elimina en el build de producción.
+        const { default: workerUrl } = await import('../core/workers/ImageWorker.ts?worker&url');
+        const absolute = new URL(workerUrl, import.meta.url).href;
+        const blob = new Blob([`import ${JSON.stringify(absolute)};`], { type: 'text/javascript' });
+        return new Worker(URL.createObjectURL(blob), { type: 'module' });
+    }
+
+    return new Worker(new URL('../core/workers/ImageWorker.ts', import.meta.url), { type: 'module' });
+}
 
 export async function optimizeImage(file:File, signal:AbortSignal, options:ImageOptions = {}):Promise<File> {
 
@@ -80,7 +97,7 @@ export async function optimizeImage(file:File, signal:AbortSignal, options:Image
 
     try {
 
-        worker = new Worker(new URL('../core/workers/ImageWorker.ts', import.meta.url), { type: 'module' });
+        worker = await createWorker();
         const buffer = await runWorker(worker, file, maxSide, quality, signal);
 
         if(buffer.byteLength >= file.size) return file;
