@@ -7,6 +7,7 @@ import { useUploadEvents } from "./useUploadEvents";
 
 //* Services
 import { fileUploader } from "@/services/FileUploader";
+import { canOptimize, optimizeImage } from "@/services/ImageOptimizer";
 
 //* Utils
 import { generateId } from "@/core/utils/GenerateID";
@@ -189,7 +190,14 @@ async function executeUpload(uploadId:string, file:File, context:ContextType):Pr
 
         if(!signal) throw new Error('AbortSignal no encontrado para uploadId: ' + uploadId);
 
-        const fileId = await fileUploader.upload(file, context, signal, (loaded, total) => {
+        let fileToUpload = file;
+
+        if(canOptimize(file)){
+            fileToUpload = await optimizeImage(file, signal);
+            useUploadTracker.updateUpload(uploadId, { file: fileToUpload });
+        }
+
+        const fileId = await fileUploader.upload(fileToUpload, context, signal, (loaded, total) => {
 
             // Actualizar progreso en tracker
             const percentage = total > 0 ? Math.round((loaded * 100) / total) : 0;

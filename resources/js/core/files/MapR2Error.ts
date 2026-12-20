@@ -46,6 +46,11 @@ export function mapR2Error(error:any):string {
         return 'Error de conexión con el servidor. Contacta al administrador.';
     }
 
+    // Error de optimización de imagen
+    if(error.message === 'IMAGE_OPTIMIZE_FAILED'){
+        return 'No se pudo procesar la imagen. Verifique que no este dañada o este conectado a internet e intente de nuevo';
+    }
+
     const status = error.response?.status;
     const backendMessage = error.response?.data?.message;
 
