@@ -3,6 +3,8 @@ import { computed } from 'vue';
 import { Drawer, Avatar, Button } from 'primevue';
 import type { NavItem } from '@/core/NavItem';
 
+import { Link } from '@inertiajs/vue3';
+
 import Logo from '@/components/Logo.vue';
 
 const DrawerProps = defineProps<{
@@ -33,8 +35,10 @@ const isVisible = computed({
                 </div>
 
                 <ul class="flex-1 w-full px-5 flex flex-col items-center">
-                    <li v-for="item in items" :key="item.id" class="w-full text-xl hover:bg-system-theme-200 active:bg-system-theme-200 rounded-xl p-3 cursor-pointer">
-                        <i v-bind:class="[item.icon, 'text-4xl']"></i> {{ item.label }}
+                    <li v-for="item in items" :key="item.id">
+                        <Link :href="item.url" class="w-full text-xl hover:bg-system-theme-200 active:bg-system-theme-200 rounded-xl p-3 cursor-pointer">
+                            <i v-bind:class="[item.icon, 'text-4xl']"></i> {{ item.label }}
+                        </Link>
                     </li>
                 </ul>
 
